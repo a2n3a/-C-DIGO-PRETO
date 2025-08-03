@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CÓDIGO PRETO - Quiz Java Vetores</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+        
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background-color: #0a0a0a;
+            color: #00ff00;
+            overflow-x: hidden;
+        }
+        
+        .typewriter {
+            border-right: 0.15em solid #00ff00;
+            overflow: hidden;
+            white-space: nowrap;
+            animation: typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite;
+        }
+        
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+        
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #00ff00 }
+        }
+        
+        .terminal-effect {
+            background: rgba(10, 10, 10, 0.9);
+            border: 1px solid #00ff00;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        }
+        
+        .glow {
+            text-shadow: 0 0 5px rgba(0, 255, 0, 0.8);
+        }
+        
+        .btn-hover:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.8);
+        }
+        
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="matrix-bg" id="matrixBg"></div>
+    
+    <div class="container mx-auto px-4 py-10 max-w-3xl">
+        <header class="mb-10 text-center">
+            <h1 class="text-4xl font-bold mb-2 uppercase glow">CÓDIGO PRETO</h1>
+            <div class="typewriter text-xl mb-4">
+                Sistema de Análise Vetorial - login: VIVIAN
+            </div>
+            <div class="terminal-effect p-4 mb-4">
+                <p>⚠️ ALERTA CRÍTICO: Vírus "Teia Preta" detectado</p>
+                <p class="text-red-400">Redes financeiras comprometidas</p>
+                <p>Utilize seu conhecimento em vetores Java para decodificar e neutralizar a ameaça</p>
+            </div>
+            
+            <div class="flex justify-center mb-6">
+                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/776b3dd3-372e-41f0-809b-80b5685f2aa9.png" alt="Representação digital de VIVIAN, hacker com implantes óticos, olhos brilhando com códigos verdes" class="terminal-effect rounded">
+            </div>
+        </header>
+        
+        <main id="quizContainer">
+            <div class="terminal-effect p-6 rounded-lg">
+                <div id="questionContainer" class="mb-6">
+                    <h2 class="text-2xl font-bold mb-4">CARREGANDO QUESTIONÁRIO...</h2>
+                    <div class="loader animate-pulse flex space-x-4">
+                        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                    </div>
+                </div>
+                
+                <div id="optionsContainer" class="grid grid-cols-1 gap-3"></div>
+                
+                <div id="feedbackContainer" class="mt-6 hidden">
+                    <div class="p-3 mb-4 terminal-effect rounded">
+                        <p id="feedbackText"></p>
+                    </div>
+                    <button id="nextButton" class="bg-green-900 hover:bg-green-800 text-white font-bold py-2 px-4 rounded btn-hover transition-all">
+                        PRÓXIMA QUESTÃO
+                    </button>
+                </div>
+            </div>
+            
+            <div class="flex justify-between items-center mt-6">
+                <div id="progressContainer" class="terminal-effect p-3 rounded">
+                    Questão <span id="currentQuestion">0</span>/<span id="totalQuestions">0</span>
+                </div>
+                <div id="scoreContainer" class="terminal-effect p-3 rounded">
+                    Pontuação: <span id="score">0</span>
+                </div>
+            </div>
+        </main>
+        
+        <div id="resultContainer" class="terminal-effect p-6 rounded-lg mt-6 hidden text-center">
+            <h2 class="text-2xl font-bold mb-4 glow" id="resultTitle"></h2>
+            <p id="resultText" class="mb-4"></p>
+            <div id="progressBar" class="bg-gray-800 rounded-full h-4 mb-4 overflow-hidden">
+                <div id="progressFill" class="bg-green-500 h-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <button id="restartButton" class="bg-green-900 hover:bg-green-800 text-white font-bold py-2 px-6 rounded btn-hover transition-all">
+                REALINHAR VETORES
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Quiz data
+        const quizData = [
+            {
+                question: "Como você declara um vetor de inteiros em Java chamado 'saldo'?",
+                options: [
+                    "int saldo[]",
+                    "int[] saldo",
+                    "Array saldo = new int[]",
+                    "Vector saldo = new Vector()"
+                ],
+                correct: 1,
+                explanation: "Em Java, a forma correta de declarar um vetor de inteiros é 'int[] saldo' ou 'int saldo[]'. A primeira opção é a mais recomendada por ser mais clara."
+            },
+            {
+                question: "Qual comando você usaria para criar um vetor de números bancários com 10 posições?",
+                options: [
+                    "double[] contas = new double[10]",
+                    "double contas = new double(10)",
+                    "double contas[10]",
+                    "Array contas = new Array(10)"
+                ],
+                correct: 0,
+                explanation: "A sintaxe correta para criar um vetor em Java é 'tipo[] nome = new tipo[tamanho]'. No caso, 'double[] contas = new double[10]' cria um vetor de doubles com 10 posições."
+            },
+            {
+                question: "Como você acessaria o 5º elemento de um vetor chamado 'transacoes'?",
+                options: [
+                    "transacoes[5]",
+                    "transacoes(5)",
+                    "transacoes[4]",
+                    "transacoes.get(5)"
+                ],
+                correct: 2,
+                explanation: "Os índices em Java começam em 0, então o 5º elemento está na posição 4. A sintaxe correta é 'transacoes[4]'."
+            },
+            {
+                question: "Qual propriedade de um vetor retorna seu tamanho?",
+                options: [
+                    ".size()",
+                    ".count()",
+                    ".length",
+                    ".getSize()"
+                ],
+                correct: 2,
+                explanation: "Em Java, vetores têm uma propriedade chamada 'length' que retorna o número de elementos que ele pode armazenar."
+            },
+            {
+                question: "Como você copiaria os valores de um vetor 'original' para um novo vetor 'backup'?",
+                options: [
+                    "double[] backup = original",
+                    "double[] backup = original.clone()",
+                    "double[] backup = Arrays.copy(original)",
+                    "double[] backup = new double[original]; backup = original"
+                ],
+                correct: 1,
+                explanation: "O método clone() cria uma cópia superficial do vetor original, ideal para fazer backups dos dados."
+            }
+        ];
+
+        // Quiz state
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let quizCompleted = false;
+
+        // DOM elements
+        const questionContainer = document.getElementById('questionContainer');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const feedbackContainer = document.getElementById('feedbackContainer');
+        const feedbackText = document.getElementById('feedbackText');
+        const nextButton = document.getElementById('nextButton');
+        const currentQuestionElement = document.getElementById('currentQuestion');
+        const totalQuestionsElement = document.getElementById('totalQuestions');
+        const scoreElement = document.getElementById('score');
+        const resultContainer = document.getElementById('resultContainer');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultText = document.getElementById('resultText');
+        const progressFill = document.getElementById('progressFill');
+        const restartButton = document.getElementById('restartButton');
+        const quizContainer = document.getElementById('quizContainer');
+
+        // Initialize quiz
+        function initQuiz() {
+            totalQuestionsElement.textContent = quizData.length;
+            showQuestion();
+            
+            // Simple matrix effect
+            const matrixBg = document.getElementById('matrixBg');
+            for (let i = 0; i < 50; i++) {
+                const digit = document.createElement('div');
+                digit.classList.add('text-green-500', 'absolute', 'opacity-50');
+                digit.style.left = `${Math.random() * 100}%`;
+                digit.style.top = `${Math.random() * 100}%`;
+                digit.textContent = Math.random() > 0.5 ? '0' : '1';
+                digit.style.animation = `fall ${Math.random() * 5 + 3}s linear infinite`;
+                digit.style.animationDelay = `${Math.random() * 2}s`;
+                matrixBg.appendChild(digit);
+                
+                // Add keyframes for fall animation
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes fall {
+                        to {
+                            transform: translateY(100vh);
+                        }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+
+        // Show current question
+        function showQuestion() {
+            currentQuestionElement.textContent = currentQuestionIndex + 1;
+            
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionContainer.querySelector('h2').textContent = currentQuestion.question;
+            
+            optionsContainer.innerHTML = '';
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'terminal-effect p-3 text-left hover:bg-green-900 transition-colors btn-hover';
+                button.textContent = option;
+                button.dataset.index = index;
+                button.addEventListener('click', () => selectOption(index));
+                optionsContainer.appendChild(button);
+            });
+            
+            feedbackContainer.classList.add('hidden');
+        }
+
+        // Handle option selection
+        function selectOption(selectedIndex) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Disable all buttons
+            const buttons = optionsContainer.querySelectorAll('button');
+            buttons.forEach(button => {
+                button.disabled = true;
+                if (parseInt(button.dataset.index) === currentQuestion.correct) {
+                    button.classList.add('bg-green-900');
+                } else if (parseInt(button.dataset.index) === selectedIndex && selectedIndex !== currentQuestion.correct) {
+                    button.classList.add('bg-red-900');
+                }
+            });
+            
+            // Check if answer is correct
+            if (selectedIndex === currentQuestion.correct) {
+                score++;
+                scoreElement.textContent = score;
+                feedbackText.textContent = `✓ CORRETO: ${currentQuestion.explanation}`;
+                feedbackText.className = 'text-green-400';
+            } else {
+                feedbackText.textContent = `✗ INCORRETO: ${currentQuestion.explanation}`;
+                feedbackText.className = 'text-red-400';
+            }
+            
+            feedbackContainer.classList.remove('hidden');
+        }
+
+        // Move to next question or show results
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // Show quiz results
+        function showResults() {
+            quizCompleted = true;
+            quizContainer.classList.add('hidden');
+            resultContainer.classList.remove('hidden');
+            
+            const percentage = Math.round((score / quizData.length) * 100);
+            
+            if (percentage >= 80) {
+                resultTitle.textContent = 'VÍRUS NEUTRALIZADO!';
+                resultText.textContent = `Você conseguiu desfazer ${percentage}% dos danos! Os vetores bancários foram restaurados e o sistema está seguro novamente.`;
+            } else if (percentage >= 50) {
+                resultTitle.textContent = 'CONTROLE PARCIAL';
+                resultText.textContent = `Você restaurou ${percentage}% dos dados, mas alguns vetores ainda estão comprometidos. O sistema está instável.`;
+            } else {
+                resultTitle.textContent = 'FALHA CRÍTICA';
+                resultText.textContent = `Apenas ${percentage}% dos dados foram recuperados. O vírus Teia Preta está se espalhando.`;
+            }
+            
+            setTimeout(() => {
+                progressFill.style.width = `${percentage}%`;
+            }, 100);
+        }
+
+        // Restart quiz
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            quizCompleted = false;
+            
+            scoreElement.textContent = score;
+            quizContainer.classList.remove('hidden');
+            resultContainer.classList.add('hidden');
+            progressFill.style.width = '0%';
+            
+            showQuestion();
+        }
+
+        // Event listeners
+        nextButton.addEventListener('click', nextQuestion);
+        restartButton.addEventListener('click', restartQuiz);
+
+        // Start the quiz
+        initQuiz();
+    </script>
+</body>
+</html>
+
+
+
+
+
